@@ -1,6 +1,16 @@
 {
  "jobs": [
   {
+   "key": "j1136-villiers-ground-floor-wall-panels",
+   "name": "J1136 - Villiers - Ground Floor Wall Panels",
+   "number": "J1136",
+   "room": "Ground Floor Wall Panels",
+   "cabs": 10,
+   "parts": 18,
+   "updated": "2026-12-08 12:00",
+   "parent": "j1136-villiers"
+  },
+  {
    "key": "j1132-38a-langridge-street-middle-park-bed-1-ensuite",
    "name": "J1132 - 38a Langridge Street, Middle Park - Bed 1 Ensuite",
    "number": "J1132",
@@ -12,8 +22,23 @@
    "docs": [
     {
      "t": "assembly",
-     "name": "Assembly Sheets - J1132 - 38a Langridge St - Vanities",
-     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-j1132-38a-langridge-st-vanities.pdf"
+     "name": "Assembly Sheets - 38a Langridge St - Bed 1 Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-bed-1-ensuite.pdf"
+    },
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - 38a Langridge St - Bed 2 Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-bed-2-ensuite.pdf"
+    },
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - 38a Langridge St - Bed 3 Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-bed-3-ensuite.pdf"
+    },
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - 38a Langridge St - Master Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-master-ensuite.pdf"
     },
     {
      "t": "shop",
@@ -34,8 +59,23 @@
    "docs": [
     {
      "t": "assembly",
-     "name": "Assembly Sheets - J1132 - 38a Langridge St - Vanities",
-     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-j1132-38a-langridge-st-vanities.pdf"
+     "name": "Assembly Sheets - 38a Langridge St - Bed 1 Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-bed-1-ensuite.pdf"
+    },
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - 38a Langridge St - Bed 2 Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-bed-2-ensuite.pdf"
+    },
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - 38a Langridge St - Bed 3 Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-bed-3-ensuite.pdf"
+    },
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - 38a Langridge St - Master Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-master-ensuite.pdf"
     },
     {
      "t": "shop",
@@ -56,8 +96,23 @@
    "docs": [
     {
      "t": "assembly",
-     "name": "Assembly Sheets - J1132 - 38a Langridge St - Vanities",
-     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-j1132-38a-langridge-st-vanities.pdf"
+     "name": "Assembly Sheets - 38a Langridge St - Bed 1 Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-bed-1-ensuite.pdf"
+    },
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - 38a Langridge St - Bed 2 Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-bed-2-ensuite.pdf"
+    },
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - 38a Langridge St - Bed 3 Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-bed-3-ensuite.pdf"
+    },
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - 38a Langridge St - Master Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-master-ensuite.pdf"
     },
     {
      "t": "shop",
@@ -78,8 +133,23 @@
    "docs": [
     {
      "t": "assembly",
-     "name": "Assembly Sheets - J1132 - 38a Langridge St - Vanities",
-     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-j1132-38a-langridge-st-vanities.pdf"
+     "name": "Assembly Sheets - 38a Langridge St - Bed 1 Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-bed-1-ensuite.pdf"
+    },
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - 38a Langridge St - Bed 2 Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-bed-2-ensuite.pdf"
+    },
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - 38a Langridge St - Bed 3 Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-bed-3-ensuite.pdf"
+    },
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - 38a Langridge St - Master Ensuite",
+     "f": "docs/j1132-38a-langridge-street-middle-park/assembly-sheets-38a-langridge-st-master-ensuite.pdf"
     },
     {
      "t": "shop",
@@ -87,15 +157,6 @@
      "f": "docs/j1132-38a-langridge-street-middle-park/final-j1132-38a-langridge-st-vanities.pdf"
     }
    ]
-  },
-  {
-   "key": "j1136-villiers",
-   "name": "J1136 - Villiers",
-   "number": "J1136",
-   "room": "Ground Floor Wall Panels",
-   "cabs": 10,
-   "parts": 18,
-   "updated": "2026-11-24 08:04"
   },
   {
    "key": "j1122-235-esplanade-bathroom",
