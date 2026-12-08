@@ -1,23 +1,13 @@
 {
  "jobs": [
   {
-   "key": "j1136-villiers-ground-floor-wall-panels",
-   "name": "J1136 - Villiers - Ground Floor Wall Panels",
-   "number": "J1136",
-   "room": "Ground Floor Wall Panels",
-   "cabs": 10,
-   "parts": 18,
-   "updated": "2026-12-08 12:00",
-   "parent": "j1136-villiers"
-  },
-  {
    "key": "j1132-38a-langridge-street-middle-park-bed-1-ensuite",
    "name": "J1132 - 38a Langridge Street, Middle Park - Bed 1 Ensuite",
    "number": "J1132",
    "room": "Bed 1 Ensuite",
-   "cabs": 9,
+   "cabs": 10,
    "parts": 35,
-   "updated": "2026-11-24 14:44",
+   "updated": "2026-12-08 13:33",
    "parent": "j1132-38a-langridge-street-middle-park",
    "docs": [
     {
@@ -52,9 +42,9 @@
    "name": "J1132 - 38a Langridge Street, Middle Park - Bed 2 Ensuite",
    "number": "J1132",
    "room": "Bed 2 Ensuite",
-   "cabs": 8,
-   "parts": 34,
-   "updated": "2026-11-24 14:44",
+   "cabs": 9,
+   "parts": 35,
+   "updated": "2026-12-08 13:33",
    "parent": "j1132-38a-langridge-street-middle-park",
    "docs": [
     {
@@ -89,9 +79,9 @@
    "name": "J1132 - 38a Langridge Street, Middle Park - Bed 3 Ensuite",
    "number": "J1132",
    "room": "Bed 3 Ensuite",
-   "cabs": 9,
+   "cabs": 10,
    "parts": 35,
-   "updated": "2026-11-24 14:44",
+   "updated": "2026-12-08 13:33",
    "parent": "j1132-38a-langridge-street-middle-park",
    "docs": [
     {
@@ -127,8 +117,8 @@
    "number": "J1132",
    "room": "Master Ensuite",
    "cabs": 9,
-   "parts": 49,
-   "updated": "2026-11-24 14:44",
+   "parts": 50,
+   "updated": "2026-12-08 13:33",
    "parent": "j1132-38a-langridge-street-middle-park",
    "docs": [
     {
@@ -157,6 +147,16 @@
      "f": "docs/j1132-38a-langridge-street-middle-park/final-j1132-38a-langridge-st-vanities.pdf"
     }
    ]
+  },
+  {
+   "key": "j1136-villiers-ground-floor-wall-panels",
+   "name": "J1136 - Villiers - Ground Floor Wall Panels",
+   "number": "J1136",
+   "room": "Ground Floor Wall Panels",
+   "cabs": 10,
+   "parts": 18,
+   "updated": "2026-12-08 12:00",
+   "parent": "j1136-villiers"
   },
   {
    "key": "j1122-235-esplanade-bathroom",
