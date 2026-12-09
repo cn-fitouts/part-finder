@@ -2176,6 +2176,9 @@ function cabNoOf(g){
   if (CABS[g] && CABS[g].no) return CABS[g].no;
   const x = parts.find(q => q.p.g === g && q.p.cabNo); return x ? x.p.cabNo : '';
 }
+// (v71) a benchtop that is its own item (CV countertop, no cabinet number): "Benchtop 1", else "Cab 7"
+const isBenchItem = g => (CABS[g] || {}).t === 'bench' && !/^\d/.test(cabNoOf(g) || '');
+function cabTitle(g){ const no = cabNoOf(g); return isBenchItem(g) ? CABS[g].n : no ? 'Cab ' + no : 'Cabinet'; }
 function badge(text){
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const x = c.getContext('2d');
@@ -2705,7 +2708,7 @@ function isolate(g){
     const named = parts.find(x => x.p.g === iso && x.p.cabNo);
     const no = cabNoOf(iso);
     const nos = gs.map(cabNoOf).filter(Boolean).sort((a, b) => (parseInt(a) || 0) - (parseInt(b) || 0));
-    $('room').textContent = gs.length > 1 ? 'Cabs ' + (nos.length ? nos.join(', ') : gs.length) : named ? 'Cab ' + named.p.cabNo + ' · ' + named.p.cabName : no ? 'Cab ' + no : 'Cabinet';
+    $('room').textContent = gs.length > 1 ? 'Cabs ' + (nos.length ? nos.join(', ') : gs.length) : named ? 'Cab ' + named.p.cabNo + ' · ' + named.p.cabName : cabTitle(iso);
   } else {
     $('room').textContent = '';
   }
@@ -2758,7 +2761,7 @@ function topNav(){
   document.body.classList.toggle('isomode', inCab);
   if (inCab){
     const c = CABS[iso] || {}, no = cabNoOf(iso);
-    $('roomName').textContent = multi ? $('room').textContent : (no ? 'Cab ' + no : 'Cabinet') + (c.n ? ' · ' + c.n : '');
+    $('roomName').textContent = multi ? $('room').textContent : isBenchItem(iso) ? cabTitle(iso) : (no ? 'Cab ' + no : 'Cabinet') + (c.n ? ' · ' + c.n : '');
   }
   $('stripBack').hidden = !inCab;
   $('stripBack').textContent = solo ? '‹ Back to cabinet' : '‹ Back to job';
@@ -3240,7 +3243,7 @@ function showTip(x){
   $('tid').textContent = p.id || '–';
   $('tname').textContent = partLabel(x);
   const no = p.cabNo || cabNoOf(p.g);
-  $('twhere').textContent = (no ? 'Cab ' + no : 'Cabinet') + (p.cabName ? ' · ' + p.cabName : '') + (isTop(x) ? ' · stone, not on the cut list' : p.id ? '' : ' · not on the cut list');
+  $('twhere').textContent = (p.cabNo ? 'Cab ' + p.cabNo : cabTitle(p.g)) + (p.cabName ? ' · ' + p.cabName : '') + (isTop(x) ? ' · ordered in, not on the cut list' : p.id ? '' : ' · not on the cut list');
   const t = Number.isFinite(p.thick) ? Math.round(p.thick) : '';
   const size = p.id ? Math.round(p.L) + ' × ' + Math.round(p.W) + (t ? ' × ' + t : '') : isTop(x) ? x.box.getSize(new THREE.Vector3()).toArray().map(Math.round).sort((a, b) => b - a).join(' × ') : sizeOf(x);
   const bits = ['<span><b>' + size + '</b> mm</span>'];
@@ -3580,7 +3583,7 @@ $('vSave').onclick = async () => {
   const mode = solo ? 'part' : iso !== null ? 'cab' : 'room';
   const cabs = iso !== null ? [...isoGs].map(cabNoOf).filter(Boolean).map(String) : [];
   const pk = solo ? (solo.p.id ? String(solo.p.id) : 'c:' + solo.box.getCenter(new THREE.Vector3()).toArray().map(Math.round).join(',')) : '';
-  const def = mode === 'part' ? 'Cab ' + cabNoOf(solo.p.g) + ' · ' + partLabel(solo) : mode === 'cab' ? 'Cab ' + cabs.join(', ') + ' detail'
+  const def = mode === 'part' ? cabTitle(solo.p.g) + ' · ' + partLabel(solo) : mode === 'cab' ? 'Cab ' + cabs.join(', ') + ' detail'
     : elevI >= 0 && elevI < elevs.length ? $('vElName').textContent.replace(/ \d+\/\d+/, '') : 'Room view ' + (savedViews.length + 1);
   const name = prompt('Name this view (everyone on the job can come back to it)', def); if (name === null) return;
   const cam = camera.position, tg = controls.target;
