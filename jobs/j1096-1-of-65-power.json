@@ -1,0 +1,15 @@
+{
+ "job": "J1096 - 1 of 65 Power",
+ "rooms": [
+  {
+   "room": "Kitchen",
+   "key": "j1096-1-of-65-power-kitchen",
+   "ids": "1-52,54-132,134-157"
+  },
+  {
+   "room": "Laundry",
+   "key": "j1096-1-of-65-power-laundry",
+   "ids": "158-218,220-239,241-246"
+  }
+ ]
+}

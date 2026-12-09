@@ -1,6 +1,50 @@
 {
  "jobs": [
   {
+   "key": "j1096-1-of-65-power-kitchen",
+   "name": "J1096 - 1 of 65 Power - Kitchen",
+   "number": "J1096",
+   "room": "Kitchen",
+   "cabs": 21,
+   "parts": 127,
+   "updated": "2026-12-09 12:00",
+   "parent": "j1096-1-of-65-power",
+   "docs": [
+    {
+     "t": "assembly",
+     "name": "J1138 - Romik - U1 of 65 Power Ave Ashwood-Assembly",
+     "f": "docs/j1096-1-of-65-power/j1138-romik-u1-of-65-power-ave-ashwood-assembly.pdf"
+    },
+    {
+     "t": "hardware",
+     "name": "J1138 - Romik - U1 of 65 Power Ave Ashwood-Hardware",
+     "f": "docs/j1096-1-of-65-power/j1138-romik-u1-of-65-power-ave-ashwood-hardware.pdf"
+    }
+   ]
+  },
+  {
+   "key": "j1096-1-of-65-power-laundry",
+   "name": "J1096 - 1 of 65 Power - Laundry",
+   "number": "J1096",
+   "room": "Laundry",
+   "cabs": 14,
+   "parts": 62,
+   "updated": "2026-12-09 12:00",
+   "parent": "j1096-1-of-65-power",
+   "docs": [
+    {
+     "t": "assembly",
+     "name": "J1138 - Romik - U1 of 65 Power Ave Ashwood-Assembly",
+     "f": "docs/j1096-1-of-65-power/j1138-romik-u1-of-65-power-ave-ashwood-assembly.pdf"
+    },
+    {
+     "t": "hardware",
+     "name": "J1138 - Romik - U1 of 65 Power Ave Ashwood-Hardware",
+     "f": "docs/j1096-1-of-65-power/j1138-romik-u1-of-65-power-ave-ashwood-hardware.pdf"
+    }
+   ]
+  },
+  {
    "key": "j1132-38a-langridge-street-middle-park-bed-1-ensuite",
    "name": "J1132 - 38a Langridge Street, Middle Park - Bed 1 Ensuite",
    "number": "J1132",
