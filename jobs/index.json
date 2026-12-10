@@ -1,6 +1,27 @@
 {
  "jobs": [
   {
+   "key": "j576-f2708-ryde",
+   "name": "J576 - F2708 Ryde",
+   "number": "J576",
+   "room": "MRI",
+   "cabs": 14,
+   "parts": 137,
+   "updated": "2026-12-10 15:00",
+   "docs": [
+    {
+     "t": "assembly",
+     "name": "J576 - F2708 Ryde-Assembly",
+     "f": "docs/j576-f2708-ryde/j576-f2708-ryde-assembly.pdf"
+    },
+    {
+     "t": "hardware",
+     "name": "J576 - F2708 Ryde-Hardware",
+     "f": "docs/j576-f2708-ryde/j576-f2708-ryde-hardware.pdf"
+    }
+   ]
+  },
+  {
    "key": "j1139-u3-63-power-kitchen",
    "name": "J1139 - U3-63 Power - Kitchen",
    "number": "J1139",
