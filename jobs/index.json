@@ -1,6 +1,50 @@
 {
  "jobs": [
   {
+   "key": "j1139-u3-63-power-kitchen",
+   "name": "J1139 - U3-63 Power - Kitchen",
+   "number": "J1139",
+   "room": "Kitchen",
+   "cabs": 31,
+   "parts": 204,
+   "updated": "2026-12-10 12:01",
+   "parent": "j1139-u3-63-power",
+   "docs": [
+    {
+     "t": "assembly",
+     "name": "J1139 - Romik - U3 of 63 Power Ave Ashwood-Assembly",
+     "f": "docs/j1139-u3-63-power/j1139-romik-u3-of-63-power-ave-ashwood-assembly.pdf"
+    },
+    {
+     "t": "hardware",
+     "name": "J1139 - Romik - U3 of 63 Power Ave Ashwood-Hardware",
+     "f": "docs/j1139-u3-63-power/j1139-romik-u3-of-63-power-ave-ashwood-hardware.pdf"
+    }
+   ]
+  },
+  {
+   "key": "j1140-u4-63-power-kitchen",
+   "name": "J1140 - U4-63 Power - Kitchen",
+   "number": "J1140",
+   "room": "Kitchen",
+   "cabs": 31,
+   "parts": 204,
+   "updated": "2026-12-10 12:01",
+   "parent": "j1140-u4-63-power",
+   "docs": [
+    {
+     "t": "assembly",
+     "name": "J1140 - Romik - U4 of 63 Power Ave Ashwood-Assembly",
+     "f": "docs/j1140-u4-63-power/j1140-romik-u4-of-63-power-ave-ashwood-assembly.pdf"
+    },
+    {
+     "t": "hardware",
+     "name": "J1140 - Romik - U4 of 63 Power Ave Ashwood-Hardware",
+     "f": "docs/j1140-u4-63-power/j1140-romik-u4-of-63-power-ave-ashwood-hardware.pdf"
+    }
+   ]
+  },
+  {
    "key": "j1096-1-of-65-power-kitchen",
    "name": "J1096 - 1 of 65 Power - Kitchen",
    "number": "J1096",

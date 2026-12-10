@@ -1,0 +1,10 @@
+{
+ "job": "J1140 - U4-63 Power",
+ "rooms": [
+  {
+   "room": "Kitchen",
+   "key": "j1140-u4-63-power-kitchen",
+   "ids": "1-62,64-100,102-166,168-207"
+  }
+ ]
+}
