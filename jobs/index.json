@@ -1,6 +1,50 @@
 {
  "jobs": [
   {
+   "key": "j576-f2889-ia-frankston-coil-cabinet",
+   "name": "J576 - F2889 IA Frankston - Coil Cabinet",
+   "number": "J576",
+   "room": "Coil Cabinet",
+   "cabs": 11,
+   "parts": 93,
+   "updated": "2026-12-11 09:00",
+   "parent": "j576-f2889-ia-frankston",
+   "docs": [
+    {
+     "t": "assembly",
+     "name": "J576 - F2889 IA Frankston-Assembly",
+     "f": "docs/j576-f2889-ia-frankston/j576-f2889-ia-frankston-assembly.pdf"
+    },
+    {
+     "t": "hardware",
+     "name": "J576 - F2889 IA Frankston-Hardware",
+     "f": "docs/j576-f2889-ia-frankston/j576-f2889-ia-frankston-hardware.pdf"
+    }
+   ]
+  },
+  {
+   "key": "j576-f2889-ia-frankston-filter-cabinet",
+   "name": "J576 - F2889 IA Frankston - Filter Cabinet",
+   "number": "J576",
+   "room": "Filter Cabinet",
+   "cabs": 3,
+   "parts": 38,
+   "updated": "2026-12-11 09:00",
+   "parent": "j576-f2889-ia-frankston",
+   "docs": [
+    {
+     "t": "assembly",
+     "name": "J576 - F2889 IA Frankston-Assembly",
+     "f": "docs/j576-f2889-ia-frankston/j576-f2889-ia-frankston-assembly.pdf"
+    },
+    {
+     "t": "hardware",
+     "name": "J576 - F2889 IA Frankston-Hardware",
+     "f": "docs/j576-f2889-ia-frankston/j576-f2889-ia-frankston-hardware.pdf"
+    }
+   ]
+  },
+  {
    "key": "j576-f2708-ryde",
    "name": "J576 - F2708 Ryde",
    "number": "J576",

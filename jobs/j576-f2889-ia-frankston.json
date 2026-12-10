@@ -1,0 +1,15 @@
+{
+ "job": "J576 - F2889 IA Frankston",
+ "rooms": [
+  {
+   "room": "Coil Cabinet",
+   "key": "j576-f2889-ia-frankston-coil-cabinet",
+   "ids": "1-93"
+  },
+  {
+   "room": "Filter Cabinet",
+   "key": "j576-f2889-ia-frankston-filter-cabinet",
+   "ids": "94-131"
+  }
+ ]
+}
