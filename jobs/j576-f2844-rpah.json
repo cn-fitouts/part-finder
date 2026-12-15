@@ -1,0 +1,25 @@
+{
+ "job": "J576 - F2844 RPAH",
+ "rooms": [
+  {
+   "room": "Room 1",
+   "key": "j576-f2844-rpah-room-1",
+   "ids": "1-112"
+  },
+  {
+   "room": "Room 2",
+   "key": "j576-f2844-rpah-room-2",
+   "ids": "113-231"
+  },
+  {
+   "room": "Room 3",
+   "key": "j576-f2844-rpah-room-3",
+   "ids": "232-343"
+  },
+  {
+   "room": "Room 4",
+   "key": "j576-f2844-rpah-room-4",
+   "ids": "344-462"
+  }
+ ]
+}
