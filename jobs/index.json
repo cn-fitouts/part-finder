@@ -1,6 +1,27 @@
 {
  "jobs": [
   {
+   "key": "j1121-187-page-st-kitchen",
+   "name": "J1121 - 187 Page St Kitchen",
+   "number": "J1121",
+   "room": "Kitchen",
+   "cabs": 43,
+   "parts": 330,
+   "updated": "2026-12-17 15:01",
+   "docs": [
+    {
+     "t": "assembly",
+     "name": "Assembly Sheets - J1121 - 187 Page St - Kitchen",
+     "f": "docs/j1121-187-page-st-kitchen/assembly-sheets-j1121-187-page-st-kitchen.pdf"
+    },
+    {
+     "t": "shop",
+     "name": "Final - J1121 - 187 Page St - Kitchen",
+     "f": "docs/j1121-187-page-st-kitchen/final-j1121-187-page-st-kitchen.pdf"
+    }
+   ]
+  },
+  {
    "key": "j1149-5-cosmos-st-kitchen",
    "name": "J1149 -  5 Cosmos St - Kitchen",
    "number": "J1149",
