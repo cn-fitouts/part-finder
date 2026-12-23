@@ -1270,7 +1270,7 @@ async function drawSettings(jobs){
 }
 (async () => {
   if (!RAWJ) return home();
-  const load = async k => { try { const r = await fetch('jobs/' + encodeURIComponent(k) + '.json', {cache: 'no-cache'}); if (r.ok){ const j = await r.json(); JOB_FETCHED = performance.now(); return j; } } catch (_) {} return null; };
+  const load = async k => { try { const j = await getJob(k); if (j){ JOB_FETCHED = performance.now(); return j; } } catch (_) {} return null; };
   // 1. the full CV job name (sticker QRs)
   let job = null;
   if (!(NUM && slug(RAWJ) === slug(NUM[1])) && (job = await load(slug(RAWJ)))) return job.rooms ? openRoom(job) : start(job);
@@ -1298,12 +1298,43 @@ async function openRoom(list){
   // the sticker's own job name picks the room
   if (hits.length > 1 && hits.some(r => r.cv)) hits = hits.filter(r => (r.cv || '').trim().toLowerCase() === RAWJ.toLowerCase());
   if (hits.length === 1){
-    const r = await fetch('jobs/' + encodeURIComponent(hits[0].key) + '.json', {cache: 'no-cache'}).catch(() => null);
-    if (r && r.ok) return start(await r.json());
+    const j = await getJob(hits[0].key).catch(() => null);
+    if (j) return start(j);
   }
   return home((list.job.match(/J\d{3,}/i) || [list.job])[0]);      // (the job's folder)
 }
 // ---- the 3D view of one job ----
+// v71: the compact job file (jobs/<key>.pfb): the same numbers as the .json, already unpacked into what the 3D needs
+async function readPack(res){
+  const b = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const hl = new DataView(b).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl)));
+  const S = {}; let o = 4 + hl;
+  for (const k of ['P', 'U', 'I', 'E', 'L']){ const n = J.len[k], a = new Uint8Array(b, o, n * 4), z = new Int32Array(n);
+    for (let i = 0; i < n; i++){ const v = a[i] | a[n + i] << 8 | a[2 * n + i] << 16 | a[3 * n + i] << 24; z[i] = (v >>> 1) ^ -(v & 1); }
+    S[k] = z; o += n * 4; }
+  const at = {P: 0, U: 0, I: 0, E: 0, L: 0};
+  const num = (k, n, step, div) => { const z = S[k], f = new Float32Array(n), s = at[k]; at[k] += n;
+    for (let i = 0; i < n; i++){ if (i >= step) z[s + i] += z[s + i - step]; f[i] = z[s + i] / div; } return f; };
+  const idx = (k, n, big) => { const z = S[k], f = big ? new Uint32Array(n) : new Uint16Array(n), s = at[k]; at[k] += n; let v = 0; for (let i = 0; i < n; i++) f[i] = v += z[s + i]; return f; };
+  for (const grp of [J.parts, J.context]) for (const r of grp) for (const s of r.subs){ const h = s.b, big = h.n > 65535;
+    h.P = num('P', h.n * 3, 3, 100); if (h.u) h.U = num('U', h.n * 2, 2, 1000); h.I = idx('I', h.i, big);
+    if (h.op !== undefined) h.O = num('L', h.op * 3, 3, 100); if (h.e !== undefined) h.E = idx('E', h.e, h.op ? h.op > 65535 : big);
+    if (h.c) h.C = num('L', h.c * 3, 3, 100); if (h.s) h.S = num('L', h.s * 3, 3, 100); }
+  return J;
+}
+// (used only while it carries the same "updated" time as the job list: a job rebuilt without its compact file loads the .json,
+// so an old model can never show)
+async function getJob(k){
+  const get = u => fetch(u, {cache: 'no-cache'});
+  if (typeof DecompressionStream === 'function') try {
+    const [l, r] = await Promise.all([get('jobs/index.json'), get('jobs/' + encodeURIComponent(k) + '.pfb')]);
+    if (l.ok && r.ok){
+      const e = ((await l.json()).jobs || []).find(x => x.key === k), J = await readPack(r);
+      if (e && e.updated && J.upd === e.updated) return J;
+    }
+  } catch (e){ console.warn('compact job file', e); }
+  const r = await get('jobs/' + encodeURIComponent(k) + '.json'); return r.ok ? await r.json() : null;
+}
 function start(JOB){
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1324,8 +1355,13 @@ const TUNE = (() => { try { return JSON.parse(localStorage.getItem('pf-tune') ||
 const LITE = (() => { if (TUNE && typeof TUNE.lite === 'boolean') return TUNE.lite;
   const q = (location.search.match(/[?&]q=(high|mid|low)\b/) || [])[1];
   if (/[?&]lite\b/.test(location.search) || q === 'low') return true; if (q || /[?&]bench\b/.test(location.search)) return false;
-  try { const s = JSON.parse(localStorage.getItem('pf-quality') || 'null'); return !!(s && s.steps >= 4); } catch (_) { return false; } })();
-const renderer = new THREE.WebGLRenderer({antialias: TUNE && typeof TUNE.aa === 'boolean' ? TUNE.aa : true, logarithmicDepthBuffer: PHONE && !LITE, precision: 'highp', powerPreference: PHONE ? 'low-power' : 'high-performance'});
+  try { return localStorage.getItem('pf-lite71') === '1'; } catch (_) { return false; } })();
+// v71: 24-bit depth is enough for a room; the logarithmic depth below made the chip shade every hidden board too
+const DEPTH24 = (() => { try { const g = document.createElement('canvas').getContext('webgl2', {depth: true}); const d = g.getParameter(g.DEPTH_BITS); const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return d >= 24; } catch (_) { return false; } })();
+// v71: a light that doesn't reach a pixel adds nothing there: skip its sums (same picture)
+{ const c = THREE.ShaderChunk, k = 'getPointDirectLightIrradiance( pointLight, geometry, directLight );', a = c.lights_fragment_begin.indexOf(k), r = 'RE_Direct( directLight, geometry, material, reflectedLight );', b = c.lights_fragment_begin.indexOf(r, a);
+  if (a > 0 && b > 0) c.lights_fragment_begin = c.lights_fragment_begin.slice(0, b) + 'if ( directLight.visible ) { ' + r + ' }' + c.lights_fragment_begin.slice(b + r.length); }
+const renderer = new THREE.WebGLRenderer({antialias: TUNE && typeof TUNE.aa === 'boolean' ? TUNE.aa : true, logarithmicDepthBuffer: PHONE && !LITE && !DEPTH24, precision: 'highp', powerPreference: PHONE ? 'low-power' : 'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1.25 : 1.5));   // (2x on a high-res screen: 4x the pixels for little gain)
 stage.prepend(renderer.domElement);
 const scene = new THREE.Scene();
@@ -1345,10 +1381,10 @@ controls.screenSpacePanning = true;
 // board facing you shows its texture's own colour, the same as Cabinet Vision; sides and tops are a little darker.
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.physicallyCorrectLights = false;
-const hemi = new THREE.HemisphereLight(0xfffaf2, 0x8a8178, 0.3); scene.add(hemi);
-const headlamp = new THREE.DirectionalLight(0xffffff, 0.7); headlamp.position.set(0.3, 0.5, 1);
+const hemi = new THREE.HemisphereLight(0xfffaf2, 0x8a8178, 0.29); scene.add(hemi);
+const headlamp = new THREE.DirectionalLight(0xffffff, 0.63); headlamp.position.set(0.3, 0.5, 1);
 camera.add(headlamp); headlamp.target.position.set(0, 0, -1); camera.add(headlamp.target); scene.add(camera);
-const sun = new THREE.DirectionalLight(0xfff6ea, 0.4);          // the ceiling light: casts the shadows
+const sun = new THREE.DirectionalLight(0xfff6ea, 0.18);          // the ceiling light: casts the shadows
 if (LITE){ hemi.intensity = 0.4; headlamp.intensity = 0.7; sun.intensity = 0.35; }   // (matte shading has no studio reflections to light it: more plain light instead)
 scene.add(sun); scene.add(sun.target);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
@@ -1375,12 +1411,12 @@ function studioEnvironment(){
   const rt = pm.fromScene(env, 0.04); pm.dispose();
   return rt.texture;
 }
-scene.environment = studioEnvironment();
+if (!LITE) scene.environment = studioEnvironment();
 const ENV_LEVEL = 0.6;
 
 // section cuts: three planes (height, left-right, front-back) shared by every model material; off = pushed far away
 const CLIP = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e7), new THREE.Plane(new THREE.Vector3(-1, 0, 0), 1e7), new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e7)];
-renderer.localClippingEnabled = true;
+renderer.localClippingEnabled = false;   // v71: only on while a section is cut (testing every pixel against it cost a lot)
 // redraw only when something changed (camera, doors, a finish, a texture arriving...): an idle view costs nothing
 let forceFrame = true, busyUntil = 0;
 const markDirty = ms => { forceFrame = true; if (ms) busyUntil = Math.max(busyUntil, performance.now() + ms); };
@@ -1480,7 +1516,7 @@ function realMaterial(mi, kind){
   const base = {side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:1, clippingPlanes: CLIP, clipShadows: true};
   const mat = LITE ? new THREE.MeshLambertMaterial(base)
     : new THREE.MeshStandardMaterial(Object.assign(base, mirror ? {roughness: .03, metalness: 1, envMapIntensity: ENV_LEVEL * 2.6}
-                                                              : {roughness: f.r, metalness: f.m, envMapIntensity: ENV_LEVEL * (f.m > .5 ? 1.8 : f.r < .3 ? 1.4 : 1)}));
+                                                              : {roughness: f.r, metalness: f.m, envMapIntensity: f.m > .5 ? ENV_LEVEL * 1.8 : f.r < .3 ? 0.25 : 0.16   /* v71: the studio light adds to the lamps, so boards take less of it: a board facing you shows its picture's own colour */}));
   // see-through only while faded: solid boards are drawn front to back and skip hidden pixels (much less work)
   Object.defineProperty(mat, 'transparent', {get(){ return this.opacity < 0.999; }, set(_){}, configurable: true});
   if (mirror){ mat.color.set(MIRROR_C); mat.userData.mirror = true; }
@@ -1504,6 +1540,11 @@ function realMaterial(mi, kind){
 }
 renderer.outputEncoding = THREE.sRGBEncoding;
 
+function packGeo(h){
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(h.P, 3));
+  if (h.U) g.setAttribute('uv', new THREE.BufferAttribute(h.U, 2));
+  g.setIndex(new THREE.BufferAttribute(h.I, 1)); g.computeVertexNormals(); g.computeBoundingBox(); return g;
+}
 function geo(sub, board){
   const g = new THREE.BufferGeometry();
   let P = new Float32Array(sub.p), U = sub.u && sub.u.length ? sub.u : null, I = sub.i;
@@ -1653,34 +1694,43 @@ function cutLines(eg, box){
   return {outline, lines: mk(cut), soft: mk(soft)};
 }
 const cutsShown = x => x.meshes.length && x.meshes[0].material.opacity > .9 && (iso !== null || x === sel || x === solo || x === tipSel);
+// v71: board outlines sit a hair (0.04% of the distance, ~1 mm) nearer the eye along the line of sight, so they stay whole
+// against their own board. They land on exactly the same pixels: nothing moves or changes size.
+const lineLift = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vec4 lz = projectionMatrix * vec4( mvPosition.xyz * 0.9996, 1.0 ); gl_Position.z = lz.z / lz.w * gl_Position.w;'); };
+const lineMat = o => { const m = new THREE.LineBasicMaterial(o); m.onBeforeCompile = lineLift; return m; };
 function makeObject(rec, isPart){
   const subs = rec.subs || [{m: -1, p: rec.mesh.p, i: rec.mesh.i}];   // (v1 job files: one plain mesh)
   const meshes = [], edges = [], box = new THREE.Box3();
   for (const s of subs){
-    const g = geo(s, isPart);
+    const g = s.b ? packGeo(s.b) : geo(s, isPart);
     const mesh = new THREE.Mesh(g, realMaterial(s.m, rec.mirror ? 'mirror' : isPart ? 'part' : rec.k));
     mesh.castShadow = !WALLK(rec.k) && rec.k !== 'room'; mesh.receiveShadow = true;
     mesh.userData.mi = s.m;
     if (isPart) mesh.userData.part = rec;
     scene.add(mesh); meshes.push(mesh); box.union(g.boundingBox);
     if (isPart || rec.r){                 // (older job files flag drawn route outlines with r)
-      let eg;
-      if (s.e && s.e.length){ eg = new THREE.BufferGeometry(); eg.setAttribute('position', g.attributes.position); eg.setIndex(s.e); }
+      let eg, cut;
+      if (s.b){ const h = s.b; if (h.no) continue;
+        const ln = a => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(a, 3)); return q; };
+        eg = h.O ? ln(h.O) : new THREE.BufferGeometry(); if (!h.O) eg.setAttribute('position', g.attributes.position);
+        if (h.E) eg.setIndex(new THREE.BufferAttribute(h.E, 1));
+        cut = h.C || h.S ? {outline: eg, lines: h.C ? ln(h.C) : null, soft: h.S ? ln(h.S) : null} : null; }
+      else if (s.e && s.e.length){ eg = new THREE.BufferGeometry(); eg.setAttribute('position', g.attributes.position); eg.setIndex(s.e); }
       else if (MATS[s.m] && MATS[s.m].tape) continue;   // (v62d) edge tape: no lines - the strip's own creases drew black lines
       else eg = outline(g);
-      const cut = isPart ? cutLines(eg, g.boundingBox) : null;
+      if (!s.b) cut = isPart ? cutLines(eg, g.boundingBox) : null;
       if (cut){ eg = cut.outline;
         for (const [g2, kind] of [[cut.lines, true], [cut.soft, 'soft']]){ if (!g2) continue;
-          const c = new THREE.LineSegments(g2, new THREE.LineBasicMaterial({color: CUT_INK, transparent: true, clippingPlanes: CLIP}));
+          const c = new THREE.LineSegments(g2, lineMat({color: CUT_INK, transparent: true, clippingPlanes: CLIP}));
           c.userData.mi = s.m; c.userData.cut = kind; scene.add(c); edges.push(c); } }
-      const e = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({transparent:true, clippingPlanes: CLIP}));
+      const e = new THREE.LineSegments(eg, lineMat({transparent:true, clippingPlanes: CLIP}));
       e.userData.mi = s.m;
       scene.add(e); edges.push(e); }
   }
   // the job file's number lists are now on the graphics chip: drop them so the phone isn't holding two copies
   // small hardware (hinges, runners, cams) sits in the doors' faces and speckles the ambient occlusion: left out of it
   if (rec.k === 'hw'){ const z = box.getSize(new THREE.Vector3()); if (Math.max(z.x, z.y, z.z) < 160) meshes.forEach(m => m.userData.noAO = true); }
-  if (rec.subs) for (const s of rec.subs){ s.p = s.u = s.i = s.e = null; }
+  if (rec.subs) for (const s of rec.subs){ s.p = s.u = s.i = s.e = s.b = null; }
   if (rec.mesh) rec.mesh = null;
   return {p: rec, meshes, edges, box};
 }
@@ -1966,8 +2016,10 @@ function setLook(x, opacity, edgeColor, edgeOpacity, tint){
   }
   for (const e of x.edges){
     if (e.userData.cut && cutsShown(x)){ e.material.color.setHex(CUT_INK); e.material.opacity = e.userData.cut === 'soft' ? SOFT_CUT : 1; e.material.visible = true; continue; }
-    e.material.color.copy(edgeColor); e.material.opacity = edgeOpacity; e.material.visible = edgeOpacity > 0; }   // (else drawn like the outline)
+    const o = edgeColor === JOINT && e.userData.cut ? 0 : edgeOpacity;      // (room view: the board's own outline only - no profile or bore lines)
+    e.material.color.copy(edgeColor); e.material.opacity = o; e.material.visible = o > 0; }   // (else drawn like the outline)
 }
+const JOINT = new THREE.Color(0x2a2018);
 function paint(){
   shadowDirty = true; forceFrame = true; capsDirty = true;
   const c = n => new THREE.Color(css(n));
@@ -1986,7 +2038,7 @@ function paint(){
   }
   for (const x of parts){
     if ((picking && pickSet.has(x.p.g)) || (!picking && selCab !== null && x.p.g === selCab)){ setLook(x, 1, hi, solid ? 0 : 1, null); for (const m of x.meshes) m.material.color.lerp(hi, picking ? .7 : .45); }
-    else if (solid) setLook(x, 1, x === sel ? hi : edge, x === sel ? 1 : 0, x === sel ? hi : null);   // solid: no outline lines
+    else if (solid) setLook(x, 1, x === sel ? hi : JOINT, x === sel ? 1 : LITE ? 0 : .28, x === sel ? hi : null);   // v71: fine joint lines, so a 2 mm gap reads whole from across the room   // solid: no outline lines
     else if (!sel) setLook(x, 0, edge, .9);                   // see-through: just the outlines (cheapest to draw)
     else if (x === sel) setLook(x, 1, hi, 1, hi);
     else if (x.p.g === sel.p.g) setLook(x, .3, edge, .5);
@@ -3986,6 +4038,7 @@ function applySection(){
     if (!off) sectionOn = true;
     $('s' + k + 'o').textContent = off ? 'off' : (k === 'Y' ? Math.round(at - floorY) + ' mm above the floor' : Math.round(at - lo) + ' mm in') + (off ? '' : flip ? ' · keeping the far side' : '');
   }
+  renderer.localClippingEnabled = sectionOn;
   // the cut outline: where each plane crosses the model's box
   for (const c of [...secLines.children]){ secLines.remove(c); c.geometry.dispose(); }
   const b = secBox, pts = [];
@@ -4318,6 +4371,7 @@ function mergeMeshes(list, lines){
   return g;
 }
 const IDENT = new THREE.Matrix4();
+const DEPTH_ONLY = new THREE.MeshBasicMaterial({colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4, clippingPlanes: CLIP});
 let batchMs = 0;
 function rebuildBatches(){
   const t0 = performance.now();
@@ -4340,6 +4394,8 @@ function rebuildBatches(){
       b.renderOrder = first.renderOrder; b.castShadow = first.castShadow; b.receiveShadow = first.receiveShadow;
       b.userData.noAO = first.userData.noAO; b.userData.batch = true; b.raycast = () => {};
       b.matrixAutoUpdate = false; b.updateMatrix();
+      if (!LITE && !lines && first.material.opacity > .999 && first.material.depthWrite){       // v71: depth first, so only the front board is shaded
+        const z = new THREE.Mesh(g, DEPTH_ONLY); z.renderOrder = -10; z.raycast = () => {}; z.matrixAutoUpdate = false; b.add(z); }
       first.parent.add(b); batches.push(b);
       for (const ob of chunk){ ob.layers.set(BATCH_LAYER); const r = snap(ob); r.b = b; batchMembers.push(r); }
     }
@@ -4399,11 +4455,36 @@ window.__batchInfo = () => { const t0 = performance.now(), ok = batchValid(); re
 // second with it on, and Show / hide has a switch for it.
 let frameSig = '', aoFade = 1, lastT = 0, aoOn = !!(TUNE && TUNE.ao === true);   // v58: off unless Settings › Quality turns it on for this device (blurry on desktop)
 const gaps = [];
+// v71: sharpness follows the hand. Still: the screen's own full sharpness. Moving: as sharp as this device can keep
+// smooth (measured from its real frames, remembered). Lighting, finishes and shadows never change, only the pixel count.
+const RES = {on: !TUNE && !/[?&]q=/.test(location.search), mv: 0, list: [], last: 0, moved: -1e9, good: 0, bad: 99, now: 0};
+function resFull(){ const w = stage.clientWidth || 1, h = stage.clientHeight || 1; return Math.min(devicePixelRatio, 2, Math.max(1, Math.sqrt((PHONE ? 2.6e6 : 8.3e6) / (w * h)))); }
+const RES_MIN = 0.6;
+try { const v = JSON.parse(localStorage.getItem('pf-res71') || 'null'); if (v) RES.mv = v; } catch (_) {}
+if (!RES.mv) RES.mv = PHONE ? 1 : 1.5;
+function resSet(v){ v = Math.min(v, resFull()); if (Math.abs(v - RES.now) < .02) return false; RES.now = v; renderer.setPixelRatio(v); return true; }
+function resStep(t, moving){
+  if (!RES.on) return;
+  if (moving){
+    if (RES.was) RES.list.push(Math.min(t - RES.moved, 250)); RES.was = true;      // (time between frames while the view moves)
+    RES.moved = t; resSet(RES.mv);
+    if (RES.list.length >= (RES.list[0] > 90 ? 4 : 10)){
+      const m = RES.list.sort((a, b) => a - b)[RES.list.length >> 1]; RES.list = [];
+      if (m > 30 && RES.mv > RES_MIN){ RES.bad = RES.mv; RES.mv = Math.max(RES_MIN, RES.mv * Math.max(.6, Math.sqrt(22 / m))); RES.good = 0; }
+      else if (m > 45 && RES.mv <= RES_MIN && !LITE){ if (++RES.good > 1) try { localStorage.setItem('pf-lite71', '1'); } catch (_) {} }
+      else if (m < 19 && ++RES.good > 5 && RES.mv < resFull()){ const up = RES.mv * 1.15; if (up < RES.bad * .98) RES.mv = up; RES.good = 0; }
+      try { localStorage.setItem('pf-res71', JSON.stringify(+RES.mv.toFixed(2))); } catch (_) {}
+    }
+  } else if (RES.was = false, t - RES.moved > 160){ RES.list = []; if (resSet(resFull())) forceFrame = true; }
+}
 for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'input', 'click', 'touchstart', 'touchmove'])
   addEventListener(ev, () => markDirty(250), {passive: true, capture: true});
 function render(t){
   const e = camera.matrixWorld.elements, pm = camera.projectionMatrix.elements;
-  const sig = e.join(',') + '|' + pm[0] + ',' + pm[5] + '|' + renderer.domElement.width + 'x' + renderer.domElement.height;
+  // (the last crawl of the glide, under a tenth of a pixel, doesn't count as moving: the sharp picture comes sooner)
+  const crawl = RES.on && RES.cam && RES.cam.every((v, i) => Math.abs(v - e[i]) < (i > 11 ? .3 : 1e-4)); if (!crawl) RES.cam = Array.from(e);
+  resStep(t, ex !== exTarget || movers.some(m => m.moved) || !crawl);
+  const sig = (RES.on ? RES.cam : e).join(',') + '|' + pm[0] + ',' + pm[5] + '|' + renderer.domElement.width + 'x' + renderer.domElement.height;
   const moving = ex !== exTarget || movers.some(m => m.moved);
   const changed = sig !== frameSig || moving || forceFrame || t < busyUntil;
   frameSig = sig; forceFrame = false;
@@ -4512,15 +4593,17 @@ function tunePanel(){
 }
 // no graphics card in use (Chrome fell back to drawing 3D in software): every frame is slow - say so on screen
 if (SOFTWARE_GL && !navigator.webdriver) setTimeout(() => scanToast('3D is running without the graphics card on this PC - see "SLOW ON THE SHOP PC" in the Part Finder README'), 1500);
-try { quality(); } catch (e){ console.log('quality check failed', e); }
+try { if (!RES.on) quality(); else qualityLevel = 'auto'; } catch (e){ console.log('quality check failed', e); }
 forceFrame = true;
 let pulseSel = null, pulseT0 = 0;
 (function loop(t){
   if (sel !== pulseSel){ pulseSel = sel; pulseT0 = t || 0; }
   const pulsing = sel && !still && (t || 0) - pulseT0 < 4000;      // (pulse 4 s, then a steady glow: no drawing all day)
   if (sel) for (const m of sel.meshes) m.material.emissiveIntensity = pulsing ? .2 + .25 * (1 + Math.sin((t || 0) / 300)) / 2 : .35;
-  if (pulsing) forceFrame = true;
+  if (pulsing && (!RES.on || RES.mv > 1.2 || (t || 0) - (RES.pulse || 0) > 110)){ forceFrame = true; RES.pulse = t || 0; }   // (slower tablets: the glow pulses in fewer steps)
   else if (sel && pulseT0 >= 0){ pulseT0 = -1e12; forceFrame = true; }   // (one more frame at the steady glow)
+  // (v71: the glide after letting go lasts the same time on every device; it was counted in frames, so a slow tablet drifted for seconds)
+  controls.dampingFactor = 1 - Math.pow(0.92, Math.min(15, Math.max(1, ((t || 0) - (RES.tick || 0)) / 16.7))); RES.tick = t || 0;
   moveStep(); controls.update(); wallStep();
   if (shadowDirty || ex !== exTarget || movers.some(m => m.moved)){ renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
   batchStep(t || 0); render(t || 0); requestAnimationFrame(loop);
